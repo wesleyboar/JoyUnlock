@@ -4,9 +4,9 @@
 #   install.sh           build, install, (re)start
 #   install.sh uninstall stop it and remove it
 #
-# After the first install (and after any rebuild: macOS ties the permission to the
-# exact build), allow JoyUnlock in System Settings > Privacy & Security >
-# Input Monitoring and Accessibility, then run `install.sh` again to restart it.
+# After the first install, and after any new build (macOS ties the permission to the
+# exact build), remove JoyUnlock from System Settings > Privacy & Security > Input
+# Monitoring and Accessibility and add it again, then run `install.sh` again.
 # Log: ~/Library/Logs/JoyUnlock.log
 set -euo pipefail
 
@@ -32,13 +32,13 @@ fi
 mkdir -p "$DIR" "$HOME/Library/LaunchAgents"
 tmp="$(mktemp -d)"
 swiftc -O "$SRC" -o "$tmp/JoyUnlock"
-codesign --force -s - --identifier "$LABEL" "$tmp/JoyUnlock"
+codesign --force -s - --identifier "$LABEL" "$tmp/JoyUnlock" 2>/dev/null
 if [ -f "$BIN" ] && cmp -s "$tmp/JoyUnlock" "$BIN"; then
-  echo "Unchanged build; permissions still apply."
+  echo "Same build as installed: the permissions already granted still apply."
 else
   stop
   mv "$tmp/JoyUnlock" "$BIN"
-  echo "Installed $BIN (new build: allow it again in Input Monitoring and Accessibility)."
+  echo "Installed a new build of $BIN. In System Settings > Privacy & Security, remove JoyUnlock (-) from Input Monitoring and Accessibility, add it again (+), then run install.sh again: switching the old entry off and on is not enough."
 fi
 rm -rf "$tmp"
 
