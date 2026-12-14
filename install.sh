@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Builds JoyUnlock, the lone Joy-Con helper, and runs it at login for the current user.
 #
-#   install.sh           build, install, (re)start
-#   install.sh uninstall stop it and remove it
+#   install.sh                  build, install, (re)start
+#   install.sh --config <path>  the same, reading the config from <path> (for example one
+#                               file several Mac accounts share); without it, JoyUnlock
+#                               reads ~/Library/Application Support/JoyUnlock/config.json
+#   install.sh uninstall        stop it and remove it
 #
 # After the first install, and after any new build (macOS ties the permission to the
 # exact build), remove JoyUnlock from System Settings > Privacy & Security > Input
@@ -21,6 +24,13 @@ readonly DOMAIN="gui/$(id -u)"
 stop() {
   launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
 }
+
+CONFIG=""
+if [ "${1:-}" = "--config" ]; then
+  [ -n "${2:-}" ] || { echo "usage: install.sh --config <path>" >&2; exit 1; }
+  CONFIG="$(cd -- "$(dirname -- "$2")" && pwd)/$(basename -- "$2")"
+  [ -f "$CONFIG" ] || { echo "no config at $CONFIG" >&2; exit 1; }
+fi
 
 if [ "${1:-}" = "uninstall" ]; then
   stop
@@ -48,7 +58,7 @@ cat > "$PLIST" <<EOF
 <plist version="1.0">
 <dict>
   <key>Label</key><string>$LABEL</string>
-  <key>ProgramArguments</key><array><string>$BIN</string><string>-v</string></array>
+  <key>ProgramArguments</key><array><string>$BIN</string><string>-v</string>${CONFIG:+<string>-c</string><string>$CONFIG</string>}</array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ProcessType</key><string>Interactive</string>

@@ -41,7 +41,7 @@ Modes work on the pair and on a lone Joy-Con, and never hold back a press: the f
 
 ## Config
 
-Optional: `~/Library/Application Support/JoyUnlock/config.json` (or `JoyUnlock -c <path>`). Without one, the default keys apply and there are no modes. Both top-level fields are optional; a key not listed under `keys` keeps its default.
+Optional: `~/Library/Application Support/JoyUnlock/config.json`, or any file given to `install.sh --config <path>` (which runs `JoyUnlock -c <path>`), for example one file several Mac accounts share. Without one, the default keys apply and there are no modes. Both top-level fields are optional; a key not listed under `keys` keeps its default.
 
 ```json
 {
